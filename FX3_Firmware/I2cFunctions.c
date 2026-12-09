@@ -141,11 +141,14 @@ CyU3PReturnStatus_t AdiI2CInit(uint32_t BitRate, CyBool_t isDMA)
     CyU3PI2cConfig_t i2cConfig;
 
     /* Filter bit rate */
-    if(BitRate < 100000)
-    	BitRate = 100000;
-
-    if(BitRate > 1000000)
-    	BitRate = 1000000;
+	if(BitRate < 100000)
+	{
+		BitRate = 100000;
+	}
+	if(BitRate > 1000000)
+	{
+		BitRate = 1000000;
+	}
 
 	/* De-init */
 	CyU3PI2cDeInit();
@@ -211,7 +214,7 @@ uint32_t I2CParseUSBBuffer(uint16_t length, uint32_t * timeout, uint32_t * numBy
 	/* Parse pre-amble */
 	preamble->length = USBBuffer[8];
 	preamble->ctrlMask = USBBuffer[9];
-	preamble->ctrlMask |= (USBBuffer[10] << 8);
+	preamble->ctrlMask = (uint16_t)(preamble->ctrlMask | ((uint16_t)USBBuffer[10] << 8));
 	for(index = 0; index < preamble->length; index++)
 	{
 		preamble->buffer[index] = USBBuffer[11 + index];
