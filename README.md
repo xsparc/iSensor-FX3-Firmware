@@ -2,6 +2,11 @@
 
 ## Overview
 
+The [host regression workflow](docs/host-regressions.md) compiles production
+I2C command code with explicit SDK test doubles. It covers packet bounds and
+sensor-byte integrity without hardware; it is separate from firmware-image and
+physical-device qualification.
+
 The iSensor FX3 firmware is designed to provide users with a means of reliably acquiring sensor data over a high-speed USB connection in any .NET compatible application. This firmware was designed for use on the Cypress FX3 SuperSpeed Explorer Kit and relies on the open source libraries provided by Cypress to operate. The freely-available, Eclipse-based, Cypress EZ USB Suite was used for all firmware development. 
 
 Doxygen generated documentation for the firmware can be found here: https://juchong.github.io/iSensor-FX3-Firmware/.

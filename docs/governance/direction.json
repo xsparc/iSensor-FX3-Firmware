@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "527f6fca54fb203f53362b40fb5876f5ecda3f6c",
+  "scanned_at": "2026-12-10",
+  "coverage": ["GitHub inventory and history", "firmware build requirements", "I2C read/write/stream command paths", "companion API wire expectations", "vendor SDK reference"],
+  "findings": [{
+    "finding": "I2C reads corrupt their first four payload bytes; command parsing trusts unbounded preamble lengths and incomplete EP0 input. No repository CI exists.",
+    "source_event_date": "2026-12-10",
+    "citations": ["FX3_Firmware/I2cFunctions.c", "FX3_Firmware/StreamFunctions.c", "https://github.com/xsparc/iSensor-FX3-API/blob/d0d6775c2dc88f533421ec11cfb201a61814f895/src/FX3I2C.vb", "docs/host-regressions.md"],
+    "confidence": "high",
+    "relevance": "Sensor readings must preserve actual device data and reject malformed control commands before peripheral effects.",
+    "direction_alignment": "Repairs the existing USB-to-I2C path and creates host verification before new firmware features.",
+    "opportunity_or_risk": "Synthetic SDK boundaries can verify production parser/handler logic but cannot certify a firmware image or hardware behavior.",
+    "engineering_cost": "Bounded admission, raw response correction, current-source C tests and strict cross-platform CI.",
+    "disposition": "implement",
+    "roadmap_delta": "Prioritize I2C data integrity and executable host regressions; retain full SDK/board qualification as an explicit next gate.",
+    "verification_needed": "Exact read bytes, short/oversized packets, preamble and timeout limits, write length agreement, SDK error propagation, sanitizer and MSVC runs."
+  }],
+  "overall_recommendation": "Deliver a clean maintenance draft with verified host logic and an explicit SDK/hardware qualification boundary.",
+  "evidence_gaps": ["Full FX3 image build requires the vendor SDK and ARM toolchain; physical qualification requires an intended board and host API."]
+}
