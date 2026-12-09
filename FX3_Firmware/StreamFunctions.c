@@ -136,20 +136,28 @@ CyU3PReturnStatus_t AdiI2CStreamStart()
 {
 	CyU3PReturnStatus_t status = CY_U3P_SUCCESS;
 	uint32_t timeout, index;
-	uint16_t bytesRead;
+	uint16_t bytesRead = 0;
 	CyU3PDmaChannelConfig_t i2cDmaConfig;
 
 	/* Get USB Data */
-	CyU3PUsbGetEP0Data(StreamThreadState.TransferByteLength, USBBuffer, &bytesRead);
+	if(StreamThreadState.TransferByteLength < 16 || StreamThreadState.TransferByteLength > sizeof(USBBuffer))
+		return CY_U3P_ERROR_BAD_ARGUMENT;
+	status = CyU3PUsbGetEP0Data(StreamThreadState.TransferByteLength, USBBuffer, &bytesRead);
+	if(status != CY_U3P_SUCCESS)
+		return status;
 
 	/* Parse USB data (number of bytes placed in numcaptures) */
-	index = I2CParseUSBBuffer(&timeout, &StreamThreadState.NumCaptures, &StreamThreadState.I2CStreamPreamble);
+	index = I2CParseUSBBuffer(bytesRead, &timeout, &StreamThreadState.NumCaptures, &StreamThreadState.I2CStreamPreamble);
+	if(bytesRead != StreamThreadState.TransferByteLength || index == 0 ||
+		index + 4U != bytesRead || StreamThreadState.NumCaptures == 0 ||
+		StreamThreadState.NumCaptures > 0xFFFFU)
+		return CY_U3P_ERROR_BAD_ARGUMENT;
 
 	/* Number of buffers to capture follows after I2C read stream request data */
 	StreamThreadState.NumBuffers = USBBuffer[index];
-	StreamThreadState.NumBuffers |= (USBBuffer[index + 1] << 8);
-	StreamThreadState.NumBuffers |= (USBBuffer[index + 2] << 16);
-	StreamThreadState.NumBuffers |= (USBBuffer[index + 3] << 24);
+	StreamThreadState.NumBuffers |= ((uint32_t)USBBuffer[index + 1] << 8);
+	StreamThreadState.NumBuffers |= ((uint32_t)USBBuffer[index + 2] << 16);
+	StreamThreadState.NumBuffers |= ((uint32_t)USBBuffer[index + 3] << 24);
 
 	/* Disable VBUS ISR */
 	CyU3PVicDisableInt(CY_U3P_VIC_GCTL_PWR_VECTOR);

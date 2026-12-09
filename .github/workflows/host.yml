@@ -1,0 +1,31 @@
+name: Host firmware regressions
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: host-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  i2c:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Configure strict C build
+        run: cmake -S tests/host -B build-host -DFX3_SANITIZERS=ON
+      - name: Compile production I2C source with test SDK boundary
+        run: cmake --build build-host --config Debug
+      - name: Exercise packet and sensor-data regressions
+        run: ctest --test-dir build-host -C Debug --output-on-failure -V --timeout 30
+      - name: Require tracked files to remain unchanged
+        run: git diff --exit-code
